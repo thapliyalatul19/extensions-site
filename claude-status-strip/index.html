@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status Strip for Claude Code - for VS Code and Cursor</title>
+<meta name="description" content="See your Claude Code usage and remaining context. Keep track of your 5-hour and weekly usage limits, the time to each reset and the estimated context left, in VS Code or Cursor.">
+<link rel="canonical" href="https://extensions.flowmarshal.ai/claude-status-strip/">
+<meta property="og:title" content="Status Strip for Claude Code - for VS Code and Cursor">
+<meta property="og:description" content="See your Claude Code usage and remaining context. Keep track of your 5-hour and weekly usage limits, the time to each reset and the estimated context left, in VS Code or Cursor.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://extensions.flowmarshal.ai/claude-status-strip/">
+<style>
+:root { --ground:#0b1424; --panel:#101c31; --edge:#22344f; --text:#e8eef8; --body:#a9b8cf; --soft:#8496b0; --accent:#4a9dff; }
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body { margin: 0; background: var(--ground); color: var(--text); font: 17px/1.6 "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+header.top { border-bottom: 1px solid var(--edge); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; }
+header.top a.home { color: var(--text); text-decoration: none; font-weight: 600; }
+header.top nav a { margin-left: 22px; color: var(--body); text-decoration: none; }
+header.top nav a:hover { color: var(--text); }
+main { padding: 56px 0 72px; }
+h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.15; margin: 0 0 18px; letter-spacing: -0.01em; }
+h2 { font-size: 24px; margin: 48px 0 14px; }
+h3 { font-size: 19px; margin: 0 0 6px; }
+p.lead { font-size: 20px; color: var(--body); max-width: 46em; margin: 0 0 26px; }
+p, li { color: var(--body); }
+.eyebrow { color: var(--soft); font-size: 15px; margin: 0 0 10px; }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 22px; }
+.btn { display: inline-block; padding: 12px 20px; border-radius: 10px; border: 2px solid var(--edge); background: var(--panel); color: var(--text); text-decoration: none; font-weight: 600; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #06101f; }
+.btn:hover { filter: brightness(1.1); }
+.trust { color: var(--soft); font-size: 16px; margin: 0 0 34px; }
+.trust span + span::before { content: "|"; margin: 0 14px; color: var(--edge); }
+img.shot { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--edge); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin-top: 8px; }
+.card { background: var(--panel); border: 1px solid var(--edge); border-radius: 14px; padding: 20px; }
+.card p { margin: 0; }
+.card.big { padding: 26px; }
+.card.big h2 { margin: 0 0 10px; font-size: 26px; }
+.card.big h2 a { color: var(--text); text-decoration: none; }
+.card.big h2 a:hover { color: var(--accent); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+ol.steps, ul.plain { padding-left: 22px; margin: 0; }
+ol.steps li, ul.plain li { margin: 6px 0; }
+code { background: #0e1930; border: 1px solid var(--edge); border-radius: 6px; padding: 2px 7px; font: 15px/1.4 Consolas, "SF Mono", Menlo, monospace; color: var(--text); overflow-wrap: anywhere; }
+table.where { border-collapse: collapse; width: 100%; margin-top: 6px; }
+table.where th, table.where td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--edge); vertical-align: top; }
+table.where th { color: var(--soft); font-weight: 600; font-size: 15px; }
+footer { border-top: 1px solid var(--edge); padding: 26px 0 40px; color: var(--soft); font-size: 15px; }
+footer p { color: var(--soft); margin: 4px 0; }
+@media (max-width: 700px) {
+  table.where, table.where tbody, table.where tr, table.where td { display: block; width: 100%; }
+  table.where tr:first-child { display: none; }
+  table.where td { border: 0; padding: 3px 0; }
+  table.where tr { border-bottom: 1px solid var(--edge); padding: 12px 0; }
+  table.where td:first-child { color: var(--text); font-weight: 600; }
+}
+@media (max-width: 560px) { header.top nav a { margin-left: 14px; } main { padding-top: 36px; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="home" href="/">Extensions for Claude Code</a>
+  <nav aria-label="Extensions"><a href="/chat-ribbon/">Chat Ribbon</a><a href="/claude-status-strip/">Status Strip</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<p class="eyebrow">Free extension for VS Code and Cursor</p>
+<h1>Status Strip for Claude Code</h1>
+<p class="lead"><strong>See your Claude Code usage and remaining context.</strong> Keep track of your 5-hour and weekly usage limits, the time to each reset and the estimated context left, in VS Code or Cursor.</p>
+<div class="btns">
+  <a class="btn primary" href="https://marketplace.visualstudio.com/items?itemName=thapliyalatul19.claude-status-strip">VS Code Marketplace</a>
+  <a class="btn" href="https://open-vsx.org/extension/thapliyalatul19/claude-status-strip">Cursor (Open VSX)</a>
+  <a class="btn" href="https://github.com/thapliyalatul19/claude-status-strip">GitHub</a>
+</div>
+<p class="trust"><span>Local processing</span><span>No login token access</span><span>Open source</span></p>
+<img class="shot" src="/img/claude-status-strip-banner.png" width="1600" height="900" alt="Status Strip for Claude Code: See your Claude Code usage and remaining context.">
+
+<h2>What it does</h2>
+<div class="grid">
+  <div class="card"><h3>Usage and reset times</h3><p>5-hour and weekly use, with countdowns.</p></div>
+  <div class="card"><h3>Remaining context</h3><p>The context left in the chat you are in.</p></div>
+  <div class="card"><h3>Clear warnings</h3><p>Bars turn amber, then red, as you run ahead.</p></div>
+  <div class="card"><h3>Flexible placement</h3><p>Below or above the chat, or in the side bar.</p></div>
+</div>
+
+<h2 id="install">Installation</h2>
+<table class="where">
+  <tr><th scope="col">Editor</th><th scope="col">Where it comes from</th><th scope="col">How</th></tr>
+  <tr><td>Cursor</td><td><a href="https://open-vsx.org/extension/thapliyalatul19/claude-status-strip">Open VSX Registry: thapliyalatul19.claude-status-strip</a></td><td>Open the Extensions view and search for <strong>Status Strip for Claude Code</strong>, or run <code>cursor --install-extension thapliyalatul19.claude-status-strip</code></td></tr>
+  <tr><td>VS Code</td><td><a href="https://marketplace.visualstudio.com/items?itemName=thapliyalatul19.claude-status-strip">VS Code Marketplace: thapliyalatul19.claude-status-strip</a></td><td>Open the Extensions view and search for <strong>Status Strip for Claude Code</strong>, or run <code>code --install-extension thapliyalatul19.claude-status-strip</code></td></tr>
+  <tr><td>Other editors that use Open VSX</td><td><a href="https://open-vsx.org/extension/thapliyalatul19/claude-status-strip">https://open-vsx.org/extension/thapliyalatul19/claude-status-strip</a></td><td>Install from the registry page, or download the <code>.vsix</code> there.</td></tr>
+</table>
+<p>The extension id is the same in every store: <code>thapliyalatul19.claude-status-strip</code>.</p>
+
+<h2>What you need</h2>
+<ul class="plain">
+  <li>VS Code 1.90 or later, or Cursor, on Windows, macOS or Linux.</li>
+  <li>Claude Code in a terminal, for the usage numbers.</li>
+  <li>Claude Pro or Max, for the 5-hour and weekly numbers.</li>
+  <li>Node.js with node on your PATH, for the status-line script.</li>
+</ul>
+
+<h2>Source, issues and full guide</h2>
+<p>The code, the full guide and the issue tracker are on GitHub: <a href="https://github.com/thapliyalatul19/claude-status-strip">github.com/thapliyalatul19/claude-status-strip</a>. Licence: Apache 2.0.</p>
+
+</div></main>
+<footer><div class="wrap">
+  <p>Published by Atul Thapliyal (publisher id <code>thapliyalatul19</code> on the VS Code Marketplace and the Open VSX Registry).</p>
+  <p>Unofficial. Not affiliated with Anthropic, Microsoft, Cursor or the Eclipse Foundation. Claude Code is a product of Anthropic.</p>
+</div></footer>
+</body>
+</html>
